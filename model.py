@@ -32,8 +32,43 @@ def train_test(X, y, test_size=0.25, random_state=0):
     X_train,X_test,y_train,y_test = train_test_split(X,y,test_size=test_size,random_state=random_state)
     return X_train,X_test,y_train,y_test
 
-# Step 3 - validation_set_curve (not yet solved)
-# TODO: implement
+# Step 3 - validation_set_curve
+import numpy as np
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import PolynomialFeatures
+
+def poly_model(degree):
+    # TODO: PolynomialFeatures(degree) -> LinearRegression
+    poly = PolynomialFeatures(degree)
+    return make_pipeline(poly,LinearRegression())
+
+def validation_set_curve(X, y, feature, degrees, random_state):
+    # TODO: 50/50 split of X[[feature]]; {degree: validation MSE rounded to 1 decimal}
+    x_train, x_test, y_train, y_test = train_test_split(X[[feature]],y,test_size=0.5,random_state=random_state)
+    dic = {}
+    for degree in degrees:
+        model=poly_model(degree)
+        model.fit(x_train,y_train)
+        y_pred = np.round(model.predict(x_test),1)
+        dic[degree]=mean_squared_error(y_test,y_pred)
+    return dic
+
+def curve_spread(X, y, feature, degrees, seeds):
+    # TODO: per degree, max - min of the validation MSE across seeds, rounded to 1 decimal
+    s,d = len(seeds),len(degrees)
+    dic = np.empty(shape=(s,d))
+    for i, seed in enumerate(seeds):
+        mse = validation_set_curve(X,y,feature,degrees,seed)
+        dic[i,:] = [mse[d] for d in degrees]
+
+    diff_mean = dic.max(axis=0) - dic.min(axis=0)
+    key = {}
+    for i,degree in enumerate(degrees):
+        key[degree] = np.round(float(diff_mean[i]),1)
+    return key
 
 # Step 4 - cv_mse (not yet solved)
 # TODO: implement
