@@ -90,8 +90,25 @@ def loocv_mse(estimator, X, y):
     mean = np.round(scores.mean(),2)
     return mean
 
-# Step 5 - cv_spread_by_k (not yet solved)
-# TODO: implement
+# Step 5 - cv_spread_by_k
+import numpy as np
+
+def cv_spread_by_k(estimator, X, y, ks, seeds):
+    # TODO: {k: (mean of cv estimate over seeds, std ddof=1 over seeds)} rounded to 1 decimal
+    k_mean = {}
+    for k in ks:
+        values = np.asarray([cv_mse(estimator,X,y,k,seed)[0] for seed in seeds])
+        mean = np.mean(values).round(1)
+        std = np.std(values,ddof=1).round(1)
+        k_mean[k]= (mean,std)
+    return k_mean
+
+def compare_with_loocv(estimator, X, y, ks, seeds):
+    # TODO: {'loocv': loocv_mse(...), 'kfold': cv_spread_by_k(...)}
+    k_mean = {}
+    k_mean['loocv'] = loocv_mse(estimator,X,y)
+    k_mean['kfold'] = cv_spread_by_k(estimator,X,y,ks,seeds)
+    return k_mean
 
 # Step 6 - bootstrap_coefficients (not yet solved)
 # TODO: implement
