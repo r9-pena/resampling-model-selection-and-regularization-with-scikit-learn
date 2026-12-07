@@ -110,8 +110,42 @@ def compare_with_loocv(estimator, X, y, ks, seeds):
     k_mean['kfold'] = cv_spread_by_k(estimator,X,y,ks,seeds)
     return k_mean
 
-# Step 6 - bootstrap_coefficients (not yet solved)
-# TODO: implement
+# Step 6 - bootstrap_coefficients
+import numpy as np
+from sklearn.linear_model import LinearRegression
+
+def bootstrap_coefficients(X, y, n_boot=200, random_state=0):
+    # TODO: rng.integers(0, n, n) per replicate; fit LinearRegression on the resample; (n_boot, p) coefs
+    n,p = X.shape
+    coef = np.empty((n_boot,p))
+    rng = np.random.default_rng(random_state)
+    for i in range(n_boot):
+        idx = rng.integers(0,n,n)
+        x_boot = X.iloc[idx]
+        y_boot = y.iloc[idx]
+
+        model = LinearRegression()
+        model.fit(x_boot,y_boot)
+        coef[i] = model.coef_
+
+    return coef
+
+def bootstrap_se(coefs):
+    # TODO: std over replicates (ddof=1), rounded to 2 decimals
+    std = np.std(coefs,axis=0,ddof=1).round(2)
+    return std
+
+def ols_standard_errors(X, y):
+    # TODO: sqrt(sigma2 * diag((A^T A)^-1)) without the intercept entry, rounded to 2 decimals
+    n,p = X.shape
+    model = LinearRegression()
+    model.fit(X,y)
+    A = np.column_stack((np.ones(n), X))
+    y_hat = model.predict(X)
+    residuals = y-y_hat
+    sigma2 = np.sum(residuals**2)/(n-p-1)
+    se = np.sqrt(sigma2*np.diagonal(np.linalg.inv((A.T@A)))).round(2)
+    return se[1:]
 
 # Step 7 - stepwise_path (not yet solved)
 # TODO: implement
